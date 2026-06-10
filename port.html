@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Abhinay Mahato | AI & ML Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #020a0f;
+    --bg2:      #040f18;
+    --surface:  rgba(0,200,255,0.04);
+    --border:   rgba(0,200,255,0.15);
+    --cyan:     #00c8ff;
+    --cyan-dim: #006e8a;
+    --green:    #00ff88;
+    --white:    #d4eef7;
+    --muted:    #4a7a8a;
+    --danger:   #ff3c6e;
+    --font-display: 'Orbitron', sans-serif;
+    --font-mono:    'Share Tech Mono', monospace;
+    --font-body:    'Rajdhani', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 17px;
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS STARFIELD ── */
+  #starfield {
+    position: fixed; inset: 0;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ── SCANLINE OVERLAY ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 48px;
+    background: rgba(2,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--green); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 2px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative; z-index: 2;
+    padding: 120px 10vw;
+  }
+
+  /* ── HERO ── */
+  #home {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding-top: 100px;
+  }
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--green);
+    letter-spacing: 4px;
+    margin-bottom: 24px;
+  }
+  .hero-eyebrow::before {
+    content: '> ';
+    color: var(--cyan);
+  }
+  h1.hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--white);
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  h1.hero-name .accent { color: var(--cyan); }
+  .hero-title {
+    font-family: var(--font-mono);
+    font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+    color: var(--muted);
+    letter-spacing: 3px;
+    margin-bottom: 32px;
+  }
+  .hero-desc {
+    max-width: 540px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: rgba(212,238,247,0.7);
+    margin-bottom: 48px;
+  }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    padding: 14px 32px;
+    border: 1px solid var(--cyan);
+    background: rgba(0,200,255,0.08);
+    color: var(--cyan);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-primary:hover {
+    background: rgba(0,200,255,0.18);
+    box-shadow: 0 0 24px rgba(0,200,255,0.25);
+  }
+  .btn-secondary {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    padding: 14px 32px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-secondary:hover { color: var(--white); border-color: var(--white); }
+
+  /* status strip */
+  .status-strip {
+    position: absolute; bottom: 40px; left: 10vw;
+    display: flex; gap: 32px;
+    font-family: var(--font-mono); font-size: 0.68rem;
+    color: var(--muted); letter-spacing: 2px;
+  }
+  .status-strip span { display: flex; align-items: center; gap: 8px; }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 64px;
+  }
+  .section-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    opacity: 0.6;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 2px;
+  }
+  .section-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .about-text p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(212,238,247,0.75);
+    margin-bottom: 20px;
+  }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  .stat-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--cyan);
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--cyan);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  /* ── SKILLS ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .skill-group {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .skill-group:hover {
+    border-color: var(--cyan);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(0,200,255,0.08);
+  }
+  .skill-group-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .skill-group-title::before { content: '//'; color: var(--muted); }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 5px 12px;
+    border: 1px solid rgba(0,200,255,0.2);
+    color: rgba(212,238,247,0.8);
+    background: rgba(0,200,255,0.04);
+    letter-spacing: 1px;
+  }
+
+  /* ── EXPERIENCE ── */
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--cyan), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    padding: 0 0 56px 48px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -4px; top: 6px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+  }
+  .timeline-meta {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .timeline-role {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .timeline-company {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .timeline-desc {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: rgba(212,238,247,0.65);
+  }
+  .timeline-desc li { margin-left: 20px; margin-bottom: 6px; }
+
+  /* ── PROJECTS ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .project-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .project-card:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 40px rgba(0,200,255,0.1);
+  }
+  .project-card::after {
+    content: '';
+    position: absolute; top: 0; right: 0;
+    width: 40px; height: 40px;
+    border-top: 1px solid var(--cyan);
+    border-right: 1px solid var(--cyan);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .project-card:hover::after { opacity: 1; }
+  .project-index {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--cyan-dim);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .project-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .project-desc {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: rgba(212,238,247,0.6);
+    margin-bottom: 20px;
+  }
+  .project-techs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .project-tech {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    border: 1px solid var(--cyan-dim);
+    color: var(--cyan);
+    background: rgba(0,200,255,0.05);
+    letter-spacing: 1px;
+  }
+
+  /* ── CONTACT ── */
+  .contact-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .contact-inner p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: rgba(212,238,247,0.65);
+    margin-bottom: 40px;
+  }
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+  .contact-link {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 10px 24px;
+    border: 1px solid var(--border);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .contact-link:hover { color: var(--cyan); border-color: var(--cyan); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 2;
+    text-align: center;
+    padding: 32px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+  footer span { color: var(--cyan); }
+
+  /* ── GLITCH ANIMATION ── */
+  @keyframes glitch {
+    0%   { clip-path: inset(0 0 95% 0); transform: translate(-2px,0); }
+    5%   { clip-path: inset(40% 0 50% 0); transform: translate(2px,0); }
+    10%  { clip-path: inset(80% 0 0 0); transform: translate(-2px,0); }
+    15%  { clip-path: inset(0); transform: translate(0); }
+    100% { clip-path: inset(0); transform: translate(0); }
+  }
+  .glitch {
+    position: relative;
+    display: inline-block;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; inset: 0;
+    font-family: inherit; font-size: inherit; font-weight: inherit;
+  }
+  .glitch::before {
+    color: var(--danger);
+    animation: glitch 4s infinite;
+    animation-delay: 0.5s;
+  }
+  .glitch::after {
+    color: var(--cyan);
+    animation: glitch 4s infinite;
+    animation-delay: 1s;
+  }
+
+  /* ── TYPING CURSOR ── */
+  .cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--cyan);
+    margin-left: 4px;
+    vertical-align: middle;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── SCROLL FADE IN ── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s, transform 0.6s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 90px 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .status-strip { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#home">ABHINAY<span>.MAHATO</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">/about</a></li>
+    <li><a href="#skills">/skills</a></li>
+    <li><a href="#experience">/experience</a></li>
+    <li><a href="#projects">/projects</a></li>
+    <li><a href="#contact">/contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-eyebrow">SYSTEM ONLINE // AI_PORTFOLIO_v1.0</div>
+  <h1 class="hero-name">
+    <span class="glitch" data-text="ABHINAY">ABHINAY</span>
+    <br>
+    <span class="accent">MAHATO</span>
+  </h1>
+  <div class="hero-title">AI &amp; ML ENGINEER &nbsp;·&nbsp; DATA SCIENTIST &nbsp;·&nbsp; AGENTIC AI BUILDER<span class="cursor"></span></div>
+  <p class="hero-desc">
+    Fresher with hands-on expertise in Machine Learning, Deep Learning, Generative AI, and Agentic AI systems.
+    Passionate about building intelligent applications — from RAG pipelines to autonomous AI agents — and actively seeking roles in AI, ML, and Data Science.
+  </p>
+  <div class="hero-btns">
+    <a class="btn-primary" href="#projects">View Projects</a>
+    <a class="btn-secondary" href="https://drive.google.com/file/d/1YuUWiC_giq5znSkvN88nQVbApB-vtypa/view?usp=sharing" target="_blank">Download Resume</a>
+  </div>
+  <div class="status-strip">
+    <span><span class="dot"></span>SYSTEMS ONLINE</span>
+    <span>LOC: HYDERABAD, INDIA</span>
+    <span>STATUS: OPEN TO WORK</span>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-tag">01</span>
+    <h2 class="section-title">ABOUT_ME</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm Abhinay Mahato — an AI & ML Engineer based in Hyderabad, India. I hold an MCA from Ranchi University and have completed an intensive Full Stack Data Science with GenAI & Agentic AI program at Naresh i Technologies, Hyderabad.</p>
+      <p>My expertise spans the full AI stack: classical ML, deep learning (ANN, CNN, RNN, LSTM, Transformers), NLP, Generative AI, RAG systems, and autonomous Agentic AI workflows using LangChain, LangGraph, and n8n.</p>
+      <p>Currently working as a Data Science Mentor, I'm actively seeking full-time roles in AI Engineering, Machine Learning, and Data Science where I can build real-world intelligent systems that matter.</p>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-card">
+        <div class="stat-num">25+</div>
+        <div class="stat-label">PROJECTS BUILT</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">40+</div>
+        <div class="stat-label">SKILLS MASTERED</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">MCA</div>
+        <div class="stat-label">EDUCATION LEVEL</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">CURIOSITY LEVEL</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-tag">02</span>
+    <h2 class="section-title">TECH_MATRIX</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-group reveal">
+      <div class="skill-group-title">CORE LANGUAGES</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">SQL</span>
+        <span class="skill-tag">Statistics</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">DATA & VISUALIZATION</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Numpy</span>
+        <span class="skill-tag">Pandas</span>
+        <span class="skill-tag">Matplotlib</span>
+        <span class="skill-tag">Seaborn</span>
+        <span class="skill-tag">Power BI</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">MACHINE LEARNING</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Scikit-learn</span>
+        <span class="skill-tag">XGBoost</span>
+        <span class="skill-tag">Imbalanced Learn</span>
+        <span class="skill-tag">Feature Engineering</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">DEEP LEARNING</div>
+      <div class="skill-tags">
+        <span class="skill-tag">TensorFlow</span>
+        <span class="skill-tag">Keras</span>
+        <span class="skill-tag">PyTorch</span>
+        <span class="skill-tag">Neural Networks</span>
+        <span class="skill-tag">CNN, RNN, LSTM</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">NLP & TRANSFORMERS</div>
+      <div class="skill-tags">
+        <span class="skill-tag">NLP</span>
+        <span class="skill-tag">Transformers</span>
+        <span class="skill-tag">LSTM</span>
+        <span class="skill-tag">Hugging Face</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">GENERATIVE AI & LLMs</div>
+      <div class="skill-tags">
+        <span class="skill-tag">GenAI</span>
+        <span class="skill-tag">LLMs</span>
+        <span class="skill-tag">LangChain</span>
+        <span class="skill-tag">LangGraph</span>
+        <span class="skill-tag">LangSmith</span>
+        <span class="skill-tag">Prompt Eng.</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">AGENTIC AI & AUTOMATION</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Agentic AI</span>
+        <span class="skill-tag">n8n</span>
+        <span class="skill-tag">LLM Agents</span>
+        <span class="skill-tag">Workflow Automation</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">RAG & VECTOR DATABASES</div>
+      <div class="skill-tags">
+        <span class="skill-tag">RAG</span>
+        <span class="skill-tag">ChromaDB</span>
+        <span class="skill-tag">Pinecone</span>
+        <span class="skill-tag">FAISS</span>
+        <span class="skill-tag">Gemini API</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">FRAMEWORKS & APIs</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Flask</span>
+        <span class="skill-tag">FastAPI</span>
+        <span class="skill-tag">Streamlit</span>
+        <span class="skill-tag">ChatGPT</span>
+        <span class="skill-tag">Claude</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">DATABASES</div>
+      <div class="skill-tags">
+        <span class="skill-tag">MongoDB</span>
+        <span class="skill-tag">SQL</span>
+        <span class="skill-tag">ChromaDB</span>
+        <span class="skill-tag">Pinecone</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">TOOLS & PLATFORMS</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Git</span>
+        <span class="skill-tag">GitHub</span>
+        <span class="skill-tag">Docker</span>
+        <span class="skill-tag">Cursor</span>
+        <span class="skill-tag">Cline</span>
+        <span class="skill-tag">Ollama</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-tag">03</span>
+    <h2 class="section-title">CAREER_LOG</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-meta">NOV 2025 — PRESENT</div>
+      <div class="timeline-role">Data Science Mentor</div>
+      <div class="timeline-company">MENTORING PROFESSIONALS · Remote</div>
+      <ul class="timeline-desc">
+        <li>Mentoring aspiring data scientists and AI engineers in Machine Learning, Deep Learning, and Generative AI concepts.</li>
+        <li>Guiding students through end-to-end ML projects and best practices in model development.</li>
+        <li>Helping professionals build portfolios and prepare for AI/ML engineering roles.</li>
+      </ul>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-meta">MAY 2025 — OCT 2025</div>
+      <div class="timeline-role">Full Stack Data Science with GenAI & Agentic AI</div>
+      <div class="timeline-company">NARESH i TECHNOLOGIES · Hyderabad, India</div>
+      <ul class="timeline-desc">
+        <li>Completed intensive 6-month professional certification in Full Stack Data Science specializing in Generative AI and Agentic AI.</li>
+        <li>Built 25+ projects spanning classical ML, deep learning, NLP, RAG systems, and autonomous AI agents.</li>
+        <li>Hands-on experience with LangChain, LangGraph, n8n automation, and modern AI frameworks.</li>
+      </ul>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-meta">2022 — 2024</div>
+      <div class="timeline-role">Master of Computer Applications (MCA)</div>
+      <div class="timeline-company">RANCHI UNIVERSITY · Jharkhand, India</div>
+      <ul class="timeline-desc">
+        <li>Completed MCA degree with focus on data structures, algorithms, and software development.</li>
+        <li>Strong foundation in programming paradigms, database design, and system architecture.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <span class="section-tag">04</span>
+    <h2 class="section-title">FEATURED_BUILDS</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="project-index">PROJECT_01</div>
+      <div class="project-name">AI Lead Automation System</div>
+      <p class="project-desc">End-to-end automation platform for lead management powered by AI agents. Integrated n8n for workflow orchestration with Ollama LLama 3.2, frontend built with Next.js and styled with Tailwind CSS.</p>
+      <div class="project-techs">
+        <span class="project-tech">FastAPI</span>
+        <span class="project-tech">Next.js</span>
+        <span class="project-tech">Tailwind CSS</span>
+        <span class="project-tech">n8n</span>
+        <span class="project-tech">Ollama Llama 3.2</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-index">PROJECT_02</div>
+      <div class="project-name">RAG AI Agent</div>
+      <p class="project-desc">Intelligent document understanding system using Retrieval-Augmented Generation. Combines LangChain and LangGraph for agentic workflows, ChromaDB for vector storage, Gemini API for intelligence, and Streamlit for UI.</p>
+      <div class="project-techs">
+        <span class="project-tech">LangChain</span>
+        <span class="project-tech">LangGraph</span>
+        <span class="project-tech">LangSmith</span>
+        <span class="project-tech">ChromaDB</span>
+        <span class="project-tech">Gemini API</span>
+        <span class="project-tech">Streamlit</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-index">PROJECT_03</div>
+      <div class="project-name">Fake News Detection</div>
+      <p class="project-desc">Deep learning-based NLP system for detecting and classifying fake news articles. Leverages LSTM networks for sequence analysis combined with TensorFlow/Keras for robust classification with real-time inference.</p>
+      <div class="project-techs">
+        <span class="project-tech">NLP</span>
+        <span class="project-tech">LSTM</span>
+        <span class="project-tech">Scikit-learn</span>
+        <span class="project-tech">TensorFlow</span>
+        <span class="project-tech">Keras</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-index">PROJECT_04</div>
+      <div class="project-name">Customer Churn Prediction</div>
+      <p class="project-desc">Machine learning pipeline predicting customer churn using advanced classification techniques. Handles imbalanced datasets with specialized techniques, deployed via Streamlit for easy interaction and predictions.</p>
+      <div class="project-techs">
+        <span class="project-tech">Scikit-learn</span>
+        <span class="project-tech">Imbalanced Learn</span>
+        <span class="project-tech">Python</span>
+        <span class="project-tech">Streamlit</span>
+      </div>
+    </div>
+  </div>
+  <p style="text-align: center; margin-top: 48px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); letter-spacing: 2px;">
+    <span style="color: var(--green);">25+ PROJECTS BUILT</span> &nbsp;·&nbsp; View more on GitHub
+  </p>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <span class="section-tag">05</span>
+    <h2 class="section-title">ESTABLISH_LINK</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="contact-inner reveal">
+    <p>I'm actively seeking full-time opportunities in AI Engineering, Machine Learning, and Data Science roles. Let's collaborate on projects that push the boundaries of AI and data-driven intelligence.</p>
+    <div class="contact-links">
+      <a class="contact-link" href="mailto:abhinaymahato10@gmail.com">EMAIL</a>
+      <a class="contact-link" href="tel:+918101731518">PHONE</a>
+      <a class="contact-link" href="https://www.linkedin.com/in/abhinaymahato/" target="_blank">LINKEDIN</a>
+      <a class="contact-link" href="https://github.com/abhinay2708" target="_blank">GITHUB</a>
+      <a class="contact-link" href="https://drive.google.com/file/d/1YuUWiC_giq5znSkvN88nQVbApB-vtypa/view?usp=sharing" target="_blank">RESUME</a>
+    </div>
+    <a class="btn-primary" href="mailto:abhinaymahato10@gmail.com">Send Signal →</a>
+  </div>
+</section>
+
+<footer>
+  <span>ABHINAY.MAHATO</span> // ALL SYSTEMS NOMINAL // © 2025
+</footer>
+
+<!-- STARFIELD -->
+<script>
+(function() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initStars(n) {
+    stars = [];
+    for (let i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.2 + 0.1,
+        speed: Math.random() * 0.15 + 0.02,
+        opacity: Math.random() * 0.7 + 0.1
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(180,230,255,${s.opacity})`;
+      ctx.fill();
+      s.y += s.speed;
+      if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { resize(); initStars(260); });
+  resize();
+  initStars(260);
+  draw();
+})();
+</script>
+
+<!-- TYPING EFFECT for hero title -->
+<script>
+(function() {
+  const texts = [
+    'AI & ML ENGINEER  ·  DATA SCIENTIST  ·  AGENTIC AI BUILDER',
+    'PYTHON  ·  LANGCHAIN  ·  GENAI  ·  RAG SYSTEMS',
+    'BUILDING INTELLIGENT SYSTEMS WITH DATA & AI'
+  ];
+  const el = document.querySelector('.hero-title');
+  let ti = 0, ci = 0, deleting = false, wait = 0;
+
+  function tick() {
+    const full = texts[ti];
+    if (!deleting) {
+      el.innerHTML = full.slice(0, ci + 1) + '<span class="cursor"></span>';
+      ci++;
+      if (ci === full.length) { deleting = true; wait = 60; }
+    } else {
+      if (wait-- > 0) { setTimeout(tick, 40); return; }
+      el.innerHTML = full.slice(0, ci - 1) + '<span class="cursor"></span>';
+      ci--;
+      if (ci === 0) { deleting = false; ti = (ti + 1) % texts.length; }
+    }
+    setTimeout(tick, deleting ? 30 : 60);
+  }
+  tick();
+})();
+</script>
+
+<!-- SCROLL REVEAL -->
+<script>
+(function() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+})();
+</script>
+
+</body>
+</html>
